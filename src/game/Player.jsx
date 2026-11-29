@@ -2,7 +2,12 @@ import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { pressedKeys } from './controls.js';
 
-export default function Player() {
+const VILLAGERS = [
+  { id: 'elder', x: -7, z: -5.2 },
+  { id: 'artisan', x: -12, z: -9.8 },
+];
+
+export default function Player({ onNearbyChange, onInteract }) {
   const player = useRef();
   const leftLeg = useRef();
   const rightLeg = useRef();
@@ -11,11 +16,13 @@ export default function Player() {
   const cameraYaw = useRef(0);
   const cameraPitch = useRef(0);
   const dragging = useRef(false);
+  const previousNearby = useRef(null);
+  const interactWasDown = useRef(false);
 
   useEffect(() => {
     const down = (event) => {
       const key = event.key.toLowerCase();
-      if (['z', 'q', 's', 'd', 'w', 'a', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
+      if (['z', 'q', 's', 'd', 'w', 'a', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'e'].includes(key)) {
         event.preventDefault();
         pressedKeys[key] = true;
       }
@@ -79,6 +86,26 @@ export default function Player() {
       player.current.rotation.y = Math.atan2(worldX, worldZ);
     }
 
+    const px = player.current.position.x;
+    const pz = player.current.position.z;
+    let closest = null;
+    let closestDistance = 2.8;
+    for (const villager of VILLAGERS) {
+      const distance = Math.hypot(px - villager.x, pz - villager.z);
+      if (distance < closestDistance) {
+        closest = villager.id;
+        closestDistance = distance;
+      }
+    }
+    if (closest !== previousNearby.current) {
+      previousNearby.current = closest;
+      onNearbyChange?.(closest);
+    }
+
+    const interactDown = Boolean(pressedKeys.e);
+    if (interactDown && !interactWasDown.current && closest) onInteract?.();
+    interactWasDown.current = interactDown;
+
     const swing = isMoving ? Math.sin(performance.now() * 0.012) * 0.58 : 0;
     if (leftLeg.current) leftLeg.current.rotation.x = swing;
     if (rightLeg.current) rightLeg.current.rotation.x = -swing;
@@ -89,16 +116,17 @@ export default function Player() {
     const pitch = cameraPitch.current;
     const distance = 8.8;
     const target = {
-      x: player.current.position.x + Math.sin(yaw) * distance,
+      x: px + Math.sin(yaw) * distance,
       y: player.current.position.y + 5.4 + pitch * 5,
-      z: player.current.position.z + Math.cos(yaw) * distance,
+      z: pz + Math.cos(yaw) * distance,
     };
     camera.position.lerp(target, 1 - Math.exp(-4.5 * delta));
-    camera.lookAt(player.current.position.x, 1.1, player.current.position.z);
+    camera.lookAt(px, 1.1, pz);
   });
 
   return (
     <group ref={player} position={[0, 0, 5]}>
+      {/* Costume de voyage provisoire : étoffe, ceinture et parures fictionnelles. */}
       <mesh position={[0, 1.08, 0]} castShadow>
         <capsuleGeometry args={[0.34, 0.78, 5, 10]} />
         <meshStandardMaterial color="#70432f" roughness={0.92} />
@@ -115,10 +143,18 @@ export default function Player() {
         <sphereGeometry args={[0.29, 12, 8]} />
         <meshStandardMaterial color="#201b17" roughness={1} />
       </mesh>
+      <mesh position={[0, 1.47, 0.24]} castShadow>
+        <boxGeometry args={[0.46, 0.13, 0.035]} />
+        <meshStandardMaterial color="#d6b878" roughness={0.8} />
+      </mesh>
       <group ref={leftArm} position={[-0.43, 1.48, 0]}>
         <mesh position={[0, -0.32, 0]} castShadow>
           <capsuleGeometry args={[0.12, 0.48, 4, 8]} />
           <meshStandardMaterial color="#754b35" />
+        </mesh>
+        <mesh position={[0, -0.54, 0.02]}>
+          <sphereGeometry args={[0.13, 10, 8]} />
+          <meshStandardMaterial color="#c18b43" />
         </mesh>
       </group>
       <group ref={rightArm} position={[0.43, 1.48, 0]}>
