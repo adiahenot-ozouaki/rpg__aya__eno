@@ -1,4 +1,5 @@
 import { setVirtualKey } from '../game/controls.js';
+import './GameHUD.css';
 
 const directions = [
   { key: 'z', label: '↑', className: 'up' },
@@ -12,7 +13,11 @@ function DirectionButton({ item }) {
     <button
       className={`direction-key ${item.className}`}
       aria-label={`Déplacement ${item.key}`}
-      onPointerDown={(event) => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setVirtualKey(item.key, true); }}
+      onPointerDown={(event) => {
+        event.preventDefault();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setVirtualKey(item.key, true);
+      }}
       onPointerUp={() => setVirtualKey(item.key, false)}
       onPointerCancel={() => setVirtualKey(item.key, false)}
       onLostPointerCapture={() => setVirtualKey(item.key, false)}
@@ -41,11 +46,9 @@ export default function GameHUD() {
       </section>
 
       <div className="bottom-hint">
-        <span className="keycap">Z Q S D</span>
-        <span>Se déplacer</span>
+        <span className="keycap">Z Q S D</span><span>Se déplacer</span>
         <i />
-        <span className="keycap">SOURIS</span>
-        <span>Caméra</span>
+        <span className="keycap">CLIC + GLISSER</span><span>Orienter la caméra</span>
       </div>
 
       <div className="touch-pad" aria-label="Commandes tactiles">
