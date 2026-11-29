@@ -192,8 +192,8 @@ export default function GameWorld() {
       <Hut position={[-10, 0, -3]} rotation={0.8} />
       <FirePit />
 
-      <Villager position={[-7, 0, -5.2]} tunic="#b18450" skirt="#4b6245" rotation={Math.PI} />
-      <Villager position={[-12, 0, -9.8]} tunic="#8e5d43" skirt="#394c3a" rotation={0.3} />
+      <Villager position={[-7, 0, -5.2]} tunic="#b18450" skirt="#4b6245" rotation={Math.PI} role="elder" />
+      <Villager position={[-12, 0, -9.8]} tunic="#8e5d43" skirt="#394c3a" rotation={0.3} role="artisan" />
 
       {trees.map((tree, index) => <Tree key={index} {...tree} />)}
       {ferns.map((fern, index) => <Fern key={index} {...fern} tint={index % 2 ? '#466b3d' : '#587a49'} />)}
