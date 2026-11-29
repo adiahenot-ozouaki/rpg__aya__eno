@@ -1,16 +1,38 @@
-# React + Vite
+# Aya Eno — Les Terres des Origines
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aya Eno est un RPG 3D d'aventure à la troisième personne, inspiré de plusieurs cultures, paysages et imaginaires du Gabon.
 
-Currently, two official plugins are available:
+## Direction du projet
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Univers original inspiré de plusieurs cultures gabonaises, sans réduire le patrimoine à une seule tradition.
+- Direction visuelle réaliste et cinématographique.
+- Exploration de forêts équatoriales, villages, rivières, sanctuaires et territoires mystérieux.
+- Créatures, quêtes, pouvoirs et récits conçus comme des éléments fictionnels respectueux des traditions vivantes.
+- Cible navigateur desktop et Android.
 
-## React Compiler
+## Stack technique
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + Vite
+- Three.js
+- React Three Fiber
+- React Three Drei
 
-## Expanding the Oxlint configuration
+## Démarrage
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm install
+npm run dev
+```
+
+## Commandes du prototype
+
+- **Z / Q / S / D** ou **W / A / S / D** : déplacement.
+- **Flèches directionnelles** : déplacement.
+- **Clic gauche + glisser** : orienter la caméra.
+- **Écran tactile** : pavé directionnel.
+
+## État actuel
+
+La branche `feat/aya-eno-foundation` pose les premières fondations jouables : clairière forestière, rivière, sentier, village de départ, personnage provisoire, caméra de poursuite, commandes clavier/tactiles et HUD de quête.
+
+Les modèles, animations, sons, collisions, interactions, créatures et systèmes de progression seront ajoutés par étapes. Les formes géométriques actuelles sont des placeholders de prototypage, pas les modèles finaux.
