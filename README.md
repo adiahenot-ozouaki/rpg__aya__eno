@@ -33,6 +33,6 @@ npm run dev
 
 ## État actuel
 
-La branche `feat/aya-eno-foundation` pose les premières fondations jouables : clairière forestière, rivière, sentier, village de départ, personnage provisoire, caméra de poursuite, commandes clavier/tactiles et HUD de quête.
+La branche `feat/aya-eno-foundation` pose les premières fondations jouables : clairière forestière, rivière, sentier, village de départ, caméra de poursuite, commandes clavier/tactiles et HUD de quête. Le héros et les deux habitants disposent maintenant de silhouettes 3D procédurales plus travaillées : vêtements en couches, accessoires de voyage, visages simplifiés et animations légères.
 
-Les modèles, animations, sons, collisions, interactions, créatures et systèmes de progression seront ajoutés par étapes. Les formes géométriques actuelles sont des placeholders de prototypage, pas les modèles finaux.
+Ces personnages restent des modèles géométriques originaux de prototypage. Ils ne sont pas encore des modèles sculptés ou scannés, et ne disposent pas d'animations squelettiques ni de textures PBR. Les modèles détaillés, sons, collisions, créatures et systèmes de progression seront ajoutés par étapes.
