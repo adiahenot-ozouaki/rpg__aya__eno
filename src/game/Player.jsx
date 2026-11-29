@@ -7,6 +7,13 @@ const VILLAGERS = [
   { id: 'artisan', x: -12, z: -9.8 },
 ];
 
+const Skin = '#754b35';
+const DarkHair = '#201914';
+
+function Material({ color, roughness = 0.88, metalness = 0 }) {
+  return <meshStandardMaterial color={color} roughness={roughness} metalness={metalness} />;
+}
+
 export default function Player({ onNearbyChange, onInteract }) {
   const player = useRef();
   const leftLeg = useRef();
@@ -33,9 +40,7 @@ export default function Player({ onNearbyChange, onInteract }) {
       dragging.current = false;
     };
     const pointerDown = (event) => {
-      if (event.pointerType === 'mouse' && event.button === 0 && event.target?.tagName === 'CANVAS') {
-        dragging.current = true;
-      }
+      if (event.pointerType === 'mouse' && event.button === 0 && event.target?.tagName === 'CANVAS') dragging.current = true;
     };
     const pointerUp = () => { dragging.current = false; };
     const pointerMove = (event) => {
@@ -115,64 +120,117 @@ export default function Player({ onNearbyChange, onInteract }) {
     const yaw = cameraYaw.current;
     const pitch = cameraPitch.current;
     const distance = 8.8;
-    const target = {
+    camera.position.lerp({
       x: px + Math.sin(yaw) * distance,
       y: player.current.position.y + 5.4 + pitch * 5,
       z: pz + Math.cos(yaw) * distance,
-    };
-    camera.position.lerp(target, 1 - Math.exp(-4.5 * delta));
+    }, 1 - Math.exp(-4.5 * delta));
     camera.lookAt(px, 1.1, pz);
   });
 
   return (
     <group ref={player} position={[0, 0, 5]}>
-      {/* Costume de voyage provisoire : étoffe, ceinture et parures fictionnelles. */}
+      {/* Aventurier original : vêtements de voyage fictifs, sans insigne rituel. */}
+      <mesh position={[0, 1.38, 0]} castShadow>
+        <capsuleGeometry args={[0.34, 0.68, 7, 14]} />
+        <Material color="#87583d" />
+      </mesh>
+      <mesh position={[0, 1.48, 0.015]} castShadow>
+        <boxGeometry args={[0.72, 0.62, 0.48]} />
+        <Material color="#8b5738" />
+      </mesh>
       <mesh position={[0, 1.08, 0]} castShadow>
-        <capsuleGeometry args={[0.34, 0.78, 5, 10]} />
-        <meshStandardMaterial color="#70432f" roughness={0.92} />
+        <cylinderGeometry args={[0.34, 0.39, 0.34, 12]} />
+        <Material color="#354b3b" />
       </mesh>
-      <mesh position={[0, 1.95, 0]} castShadow>
-        <sphereGeometry args={[0.28, 16, 12]} />
-        <meshStandardMaterial color="#754b35" roughness={0.9} />
+      <mesh position={[0, 1.22, 0.015]} castShadow>
+        <torusGeometry args={[0.355, 0.055, 8, 20]} />
+        <Material color="#c49a55" metalness={0.18} />
       </mesh>
-      <mesh position={[0, 1.52, 0.02]} castShadow>
-        <boxGeometry args={[0.7, 0.16, 0.42]} />
-        <meshStandardMaterial color="#c18b43" roughness={0.95} />
+      <mesh position={[0, 1.52, 0.255]} castShadow>
+        <boxGeometry args={[0.19, 0.58, 0.035]} />
+        <Material color="#c49a55" />
       </mesh>
-      <mesh position={[0, 2.22, 0]} castShadow>
-        <sphereGeometry args={[0.29, 12, 8]} />
-        <meshStandardMaterial color="#201b17" roughness={1} />
+      <mesh position={[0, 1.91, 0]} castShadow>
+        <sphereGeometry args={[0.285, 20, 16]} />
+        <Material color={Skin} />
       </mesh>
-      <mesh position={[0, 1.47, 0.24]} castShadow>
-        <boxGeometry args={[0.46, 0.13, 0.035]} />
-        <meshStandardMaterial color="#d6b878" roughness={0.8} />
+      {/* Coiffure courte et profilée */}
+      <mesh position={[0, 2.075, -0.025]} castShadow>
+        <sphereGeometry args={[0.29, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
+        <Material color={DarkHair} />
       </mesh>
-      <group ref={leftArm} position={[-0.43, 1.48, 0]}>
-        <mesh position={[0, -0.32, 0]} castShadow>
-          <capsuleGeometry args={[0.12, 0.48, 4, 8]} />
-          <meshStandardMaterial color="#754b35" />
+      <mesh position={[0, 1.88, 0.263]} castShadow>
+        <boxGeometry args={[0.13, 0.045, 0.025]} />
+        <Material color="#241b16" />
+      </mesh>
+      <mesh position={[-0.105, 1.96, 0.255]}>
+        <sphereGeometry args={[0.025, 8, 8]} />
+        <Material color="#17120f" />
+      </mesh>
+      <mesh position={[0.105, 1.96, 0.255]}>
+        <sphereGeometry args={[0.025, 8, 8]} />
+        <Material color="#17120f" />
+      </mesh>
+      <mesh position={[0, 1.84, 0.276]}>
+        <capsuleGeometry args={[0.018, 0.07, 3, 6]} />
+        <Material color="#3d241b" />
+      </mesh>
+      {/* Épaulières et sac de route */}
+      <mesh position={[0, 1.72, -0.29]} rotation={[0.12, 0, 0]}>
+        <boxGeometry args={[0.44, 0.48, 0.22]} />
+        <Material color="#493b2b" />
+      </mesh>
+      <mesh position={[-0.31, 1.73, 0]} rotation={[0, 0, -0.16]} castShadow>
+        <sphereGeometry args={[0.19, 12, 10]} />
+        <Material color="#bd8950" />
+      </mesh>
+      <mesh position={[0.31, 1.73, 0]} rotation={[0, 0, 0.16]} castShadow>
+        <sphereGeometry args={[0.19, 12, 10]} />
+        <Material color="#bd8950" />
+      </mesh>
+      <group ref={leftArm} position={[-0.43, 1.62, 0]}>
+        <mesh position={[0, -0.25, 0]} rotation={[0, 0, -0.12]} castShadow>
+          <capsuleGeometry args={[0.115, 0.39, 5, 10]} />
+          <Material color={Skin} />
         </mesh>
-        <mesh position={[0, -0.54, 0.02]}>
-          <sphereGeometry args={[0.13, 10, 8]} />
-          <meshStandardMaterial color="#c18b43" />
+        <mesh position={[0, -0.55, 0.015]} castShadow>
+          <sphereGeometry args={[0.105, 10, 8]} />
+          <Material color={Skin} />
+        </mesh>
+        <mesh position={[0, -0.08, 0]}>
+          <torusGeometry args={[0.12, 0.025, 6, 12]} />
+          <Material color="#c49a55" />
         </mesh>
       </group>
-      <group ref={rightArm} position={[0.43, 1.48, 0]}>
-        <mesh position={[0, -0.32, 0]} castShadow>
-          <capsuleGeometry args={[0.12, 0.48, 4, 8]} />
-          <meshStandardMaterial color="#754b35" />
+      <group ref={rightArm} position={[0.43, 1.62, 0]}>
+        <mesh position={[0, -0.25, 0]} rotation={[0, 0, 0.12]} castShadow>
+          <capsuleGeometry args={[0.115, 0.39, 5, 10]} />
+          <Material color={Skin} />
+        </mesh>
+        <mesh position={[0, -0.55, 0.015]} castShadow>
+          <sphereGeometry args={[0.105, 10, 8]} />
+          <Material color={Skin} />
         </mesh>
       </group>
-      <group ref={leftLeg} position={[-0.18, 0.55, 0]}>
-        <mesh position={[0, -0.24, 0]} castShadow>
-          <capsuleGeometry args={[0.14, 0.5, 4, 8]} />
-          <meshStandardMaterial color="#342d27" />
+      <group ref={leftLeg} position={[-0.18, 0.66, 0]}>
+        <mesh position={[0, -0.25, 0]} castShadow>
+          <capsuleGeometry args={[0.145, 0.53, 5, 10]} />
+          <Material color="#463b30" />
+        </mesh>
+        <mesh position={[0, -0.57, 0.09]} castShadow>
+          <boxGeometry args={[0.28, 0.16, 0.42]} />
+          <Material color="#29251f" />
         </mesh>
       </group>
-      <group ref={rightLeg} position={[0.18, 0.55, 0]}>
-        <mesh position={[0, -0.24, 0]} castShadow>
-          <capsuleGeometry args={[0.14, 0.5, 4, 8]} />
-          <meshStandardMaterial color="#342d27" />
+      <group ref={rightLeg} position={[0.18, 0.66, 0]}>
+        <mesh position={[0, -0.25, 0]} castShadow>
+          <capsuleGeometry args={[0.145, 0.53, 5, 10]} />
+          <Material color="#463b30" />
+        </mesh>
+        <mesh position={[0, -0.57, 0.09]} castShadow>
+          <boxGeometry args={[0.28, 0.16, 0.42]} />
+          <Material color="#29251f" />
         </mesh>
       </group>
     </group>
