@@ -27,7 +27,7 @@ function DirectionButton({ item }) {
   );
 }
 
-export default function GameHUD() {
+export default function GameHUD({ nearby, dialogue, onInteract, onCloseDialogue }) {
   return (
     <div className="game-ui">
       <header className="top-bar">
@@ -40,20 +40,41 @@ export default function GameHUD() {
 
       <section className="quest-card">
         <span className="eyebrow">OBJECTIF ACTUEL</span>
-        <strong>Rejoindre le village</strong>
-        <p>Suivez le sentier et découvrez les habitants de la clairière.</p>
-        <div className="quest-progress"><span /></div>
+        <strong>Rencontrer les habitants</strong>
+        <p>Approchez-vous des villageois et échangez avec eux.</p>
+        <div className="quest-progress"><span style={{ width: nearby ? '55%' : '22%' }} /></div>
       </section>
+
+      {nearby && !dialogue && (
+        <button className="interact-prompt" onClick={onInteract}>
+          <span className="interact-key">E</span>
+          <span>Parler au villageois</span>
+        </button>
+      )}
+
+      {dialogue && (
+        <section className="dialogue-card" role="dialog" aria-modal="false" aria-label={dialogue.name}>
+          <div className="dialogue-heading">
+            <span className="dialogue-avatar">✦</span>
+            <div><span className="eyebrow">RENCONTRE</span><strong>{dialogue.name}</strong></div>
+          </div>
+          <p>{dialogue.page === 0 ? dialogue.text : dialogue.next}</p>
+          <div className="dialogue-actions">
+            <button onClick={onCloseDialogue} className="dialogue-close">Fermer</button>
+            <button onClick={onInteract} className="dialogue-next">{dialogue.page === 0 ? 'Continuer' : 'Réécouter'}</button>
+          </div>
+        </section>
+      )}
 
       <div className="bottom-hint">
         <span className="keycap">Z Q S D</span><span>Se déplacer</span>
-        <i />
-        <span className="keycap">CLIC + GLISSER</span><span>Orienter la caméra</span>
+        <i /><span className="keycap">CLIC + GLISSER</span><span>Caméra</span>
       </div>
 
       <div className="touch-pad" aria-label="Commandes tactiles">
         {directions.map((item) => <DirectionButton key={item.key} item={item} />)}
       </div>
+      {nearby && !dialogue && <button className="touch-interact" onClick={onInteract}>PARLER</button>}
 
       <div className="scene-caption">
         <span>GABON · FORÊT ÉQUATORIALE</span>
