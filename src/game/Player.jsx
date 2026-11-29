@@ -8,8 +8,9 @@ export default function Player() {
   const rightLeg = useRef();
   const leftArm = useRef();
   const rightArm = useRef();
-  const velocity = useRef({ x: 0, z: 0 });
-  const moving = useRef(false);
+  const cameraYaw = useRef(0);
+  const cameraPitch = useRef(0);
+  const dragging = useRef(false);
 
   useEffect(() => {
     const down = (event) => {
@@ -20,14 +21,35 @@ export default function Player() {
       }
     };
     const up = (event) => { pressedKeys[event.key.toLowerCase()] = false; };
-    const clear = () => Object.keys(pressedKeys).forEach((key) => { pressedKeys[key] = false; });
+    const clear = () => {
+      Object.keys(pressedKeys).forEach((key) => { pressedKeys[key] = false; });
+      dragging.current = false;
+    };
+    const pointerDown = (event) => {
+      if (event.pointerType === 'mouse' && event.button === 0 && event.target?.tagName === 'CANVAS') {
+        dragging.current = true;
+      }
+    };
+    const pointerUp = () => { dragging.current = false; };
+    const pointerMove = (event) => {
+      if (!dragging.current) return;
+      cameraYaw.current -= event.movementX * 0.004;
+      cameraPitch.current = Math.max(-0.22, Math.min(0.42, cameraPitch.current + event.movementY * 0.003));
+    };
+
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', clear);
+    window.addEventListener('pointerdown', pointerDown);
+    window.addEventListener('pointerup', pointerUp);
+    window.addEventListener('pointermove', pointerMove);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', clear);
+      window.removeEventListener('pointerdown', pointerDown);
+      window.removeEventListener('pointerup', pointerUp);
+      window.removeEventListener('pointermove', pointerMove);
       clear();
     };
   }, []);
@@ -41,39 +63,42 @@ export default function Player() {
     let x = (right ? 1 : 0) - (left ? 1 : 0);
     let z = (backward ? 1 : 0) - (forward ? 1 : 0);
     const length = Math.hypot(x, z);
-    moving.current = length > 0;
-    if (length > 0) {
+    const isMoving = length > 0;
+
+    if (isMoving) {
       x /= length;
       z /= length;
+      const yaw = cameraYaw.current;
+      const worldX = x * Math.cos(yaw) + z * Math.sin(yaw);
+      const worldZ = -x * Math.sin(yaw) + z * Math.cos(yaw);
       const speed = 5.2;
-      player.current.position.x += x * speed * delta;
-      player.current.position.z += z * speed * delta;
+      player.current.position.x += worldX * speed * delta;
+      player.current.position.z += worldZ * speed * delta;
       player.current.position.x = Math.max(-23, Math.min(23, player.current.position.x));
       player.current.position.z = Math.max(-25, Math.min(20, player.current.position.z));
-      player.current.rotation.y = Math.atan2(x, z);
+      player.current.rotation.y = Math.atan2(worldX, worldZ);
     }
 
-    const swing = moving.current ? Math.sin(performance.now() * 0.012) * 0.58 : 0;
+    const swing = isMoving ? Math.sin(performance.now() * 0.012) * 0.58 : 0;
     if (leftLeg.current) leftLeg.current.rotation.x = swing;
     if (rightLeg.current) rightLeg.current.rotation.x = -swing;
     if (leftArm.current) leftArm.current.rotation.x = -swing * 0.65;
     if (rightArm.current) rightArm.current.rotation.x = swing * 0.65;
 
-    const target = [
-      player.current.position.x,
-      player.current.position.y + 5.4,
-      player.current.position.z + 8.8,
-    ];
-    camera.position.lerp(
-      { x: target[0], y: target[1], z: target[2] },
-      1 - Math.exp(-4.5 * delta),
-    );
+    const yaw = cameraYaw.current;
+    const pitch = cameraPitch.current;
+    const distance = 8.8;
+    const target = {
+      x: player.current.position.x + Math.sin(yaw) * distance,
+      y: player.current.position.y + 5.4 + pitch * 5,
+      z: player.current.position.z + Math.cos(yaw) * distance,
+    };
+    camera.position.lerp(target, 1 - Math.exp(-4.5 * delta));
     camera.lookAt(player.current.position.x, 1.1, player.current.position.z);
   });
 
   return (
     <group ref={player} position={[0, 0, 5]}>
-      {/* Silhouette provisoire du héros : tenue de voyage et étoffe ocre. */}
       <mesh position={[0, 1.08, 0]} castShadow>
         <capsuleGeometry args={[0.34, 0.78, 5, 10]} />
         <meshStandardMaterial color="#70432f" roughness={0.92} />
